@@ -1,34 +1,72 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+.gradient-bg {
+    background: linear-gradient(135deg, #FDFCFB 0%, #F4F1ED 100%);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.card-hover {
+    transition: all 0.3s ease-in-out;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.App-link {
-    color: #61dafb;
+.text-organic-primary {
+    color: #2D3B31;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.text-organic-secondary {
+    color: #5C5750;
+}
+
+.bg-organic-surface {
+    background-color: #F4F1ED;
+}
+
+.bg-organic-surface-hover {
+    background-color: #EAE5DC;
+}
+
+.border-organic {
+    border-color: #E5E0D8;
+}
+
+.text-accent-success {
+    color: #5A7247;
+}
+
+.text-accent-warning {
+    color: #C96A52;
+}
+
+.text-accent-info {
+    color: #4A6B82;
+}
+
+.bg-accent-success {
+    background-color: #5A7247;
+}
+
+.bg-accent-warning {
+    background-color: #C96A52;
+}
+
+.bg-accent-info {
+    background-color: #4A6B82;
+}
+
+.node-connection-line {
+    stroke: #E5E0D8;
+    stroke-width: 2;
+    fill: none;
+}
+
+.node-circle {
+    fill: #F4F1ED;
+    stroke: #2D3B31;
+    stroke-width: 2;
+}
+
+.node-active {
+    fill: #5A7247;
 }
