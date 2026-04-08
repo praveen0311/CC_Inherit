@@ -1,0 +1,84 @@
+{
+  "theme": "light",
+  "archetype": "Organic & Earthy",
+  "design_philosophy": "Inspire trust, permanence, and calm by completely avoiding the typical 'crypto-bro' neon dark mode. This UI handles digital inheritance and death, so it must feel institutional, safe, and deeply human. Complex cryptographic operations (threshold shares, cross-chain) are presented with highly legible typography, spacious layouts, and tactile, grounded interface elements.",
+  "colors": {
+    "background": "#FDFCFB",
+    "surface": "#F4F1ED",
+    "surface_hover": "#EAE5DC",
+    "border": "#E5E0D8",
+    "text_primary": "#1C1A17",
+    "text_secondary": "#5C5750",
+    "primary": "#2D3B31",
+    "primary_hover": "#3E5043",
+    "accent_success": "#5A7247",
+    "accent_warning": "#C96A52",
+    "accent_info": "#4A6B82"
+  },
+  "typography": {
+    "heading_font": "Cormorant Garamond",
+    "body_font": "Manrope",
+    "scales": {
+      "h1": "text-4xl sm:text-5xl tracking-tight leading-none font-medium",
+      "h2": "text-2xl sm:text-3xl tracking-tight font-medium",
+      "h3": "text-xl sm:text-2xl font-medium",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm",
+      "overline": "text-xs uppercase tracking-[0.2em] font-bold"
+    }
+  },
+  "layout_and_spacing": {
+    "strategy": "The 'Control Room' Grid but with generous padding (Mode B adapted for calm). Use asymmetric 'Bento' grid for the main dashboard overview.",
+    "container_padding": "p-6 md:p-8 lg:p-12",
+    "card_padding": "p-6 sm:p-8",
+    "gap": "gap-6 md:gap-8",
+    "border_radius": "rounded-2xl"
+  },
+  "components": {
+    "cards": "Flat solid background (#F4F1ED) with 1px subtle border (#E5E0D8). No heavy shadows to avoid 'floating' instability. Use soft ambient shadow on hover only: shadow-sm, -translate-y-0.5.",
+    "buttons": "Primary: Solid Dark Green (#2D3B31) with White text. Secondary: Outline with 1px border. Shape: rounded-lg or rounded-xl.",
+    "inputs": "Shadcn UI default inputs styled with #FDFCFB background, 1px solid border (#E5E0D8), focus:ring-1 focus:ring-[#2D3B31].",
+    "data_viz": "Use Recharts for Cross-Chain Execution timeline and Asset Allocation pie charts. Use simple geometric node diagrams (SVG) for Threshold Cryptography Visualization.",
+    "navigation": "Clean top-nav or subtle sidebar with glassmorphism over solid backgrounds if scrolling, otherwise pure solid white."
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-in-out",
+    "hover_states": "Subtle background darken (surface -> surface_hover) or border color shift. No extreme scaling."
+  },
+  "icons_and_assets": {
+    "icon_library": "lucide-react",
+    "icon_style": "1.5px stroke width, consistent sizing (w-5 h-5 for inline, w-8 h-8 for featured).",
+    "media": [
+      {
+        "category": "abstract_background",
+        "url": "https://images.unsplash.com/photo-1766815868845-e80802957026?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGJhY2tncm91bmQlMjBsaWdodCUyMGJlaWdlfGVufDB8fHx8MTc3NTY3NDA0MXww&ixlib=rb-4.1.0&q=85",
+        "description": "Soft blurred background with warm neutral tones for hero/login sections to inspire calm."
+      },
+      {
+        "category": "user_avatar",
+        "url": "https://images.pexels.com/photos/210647/pexels-photo-210647.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Professional user avatar for the dashboard profile."
+      },
+      {
+        "category": "nature_trust",
+        "url": "https://images.unsplash.com/photo-1615134732800-ca7ef7a3388c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwxfHxuYXR1cmUlMjBjYWxtJTIwbGFuZHNjYXBlfGVufDB8fHx8MTc3NTY3NDA0Mnww&ixlib=rb-4.1.0&q=85",
+        "description": "Calm nature landscape for empty states or informative modular cards about longevity and legacy."
+      }
+    ]
+  },
+  "key_features_guidelines": {
+    "dashboard_overview": "Use a bento grid. The main visual should be the 'Protocol Status' (Healthy/Active). Highlight Proof of Life status elegantly. Include high-level Asset Allocation summary.",
+    "create_vault": "Multi-step wizard layout with a progress indicator. Keep forms clean with significant vertical space between fields.",
+    "proof_of_life": "Prominent deadman switch timer. Use Terracotta (#C96A52) color subtly for countdowns nearing zero. Include a clear, large 'Check-In Now' primary button.",
+    "guardian_management": "List view with clean avatars and status badges. Emphasize threshold status (e.g. '3 of 5 Guardians Active') in an overline style.",
+    "threshold_crypto_viz": "Visual SVG diagram showing the user's key split into pieces. Use connected geometric shapes linking Guardians, Protocol, and Beneficiaries to a central vault.",
+    "cross_chain_monitor": "A vertical timeline or horizontal node graph showing transactions flowing between networks (Ethereum, Solana, BTC) with status dots (Success/Pending/Failed).",
+    "oracle_verification": "Status cards for Death Certificate Oracle, Activity Oracle, and Guardian Consensus, displaying 'Verified/Pending' states.",
+    "beneficiary_portal": "A dedicated clean, read-only view displaying assigned inheritance and clear instructions on the claim process."
+  },
+  "accessibility_and_testing": {
+    "contrast": "Ensure text contrast on surface is WCAG AA compliant. Use darker hues (#1C1A17, #5C5750) for text.",
+    "testing_attributes": "All interactive and key informational elements MUST include data-testid attribute (e.g., data-testid='create-vault-btn', data-testid='proof-of-life-timer')."
+  }
+}
