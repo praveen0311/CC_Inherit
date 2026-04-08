@@ -1,11 +1,59 @@
-import { getDefaultConfig } from '@rainbow-me/rainbowkit';
-import { mainnet, polygon, optimism, arbitrum, base, sepolia } from 'wagmi/chains';
+import { createAppKit } from '@reown/appkit/react';
+import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
+import { SolanaAdapter } from '@reown/appkit-adapter-solana';
+import { BitcoinAdapter } from '@reown/appkit-adapter-bitcoin';
+import { mainnet, polygon, optimism, arbitrum, base, sepolia } from '@reown/appkit/networks';
+import { cookieStorage, createStorage } from 'wagmi';
 
 const projectId = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || 'demo-project-id';
 
-export const config = getDefaultConfig({
-  appName: 'ChainLegacy - Digital Inheritance Protocol',
-  projectId,
-  chains: [mainnet, polygon, optimism, arbitrum, base, sepolia],
+if (!projectId || projectId === 'demo-project-id') {
+  console.warn('Using demo Project ID. Get your own at https://cloud.reown.com');
+}
+
+// EVM networks
+const evmNetworks = [mainnet, polygon, optimism, arbitrum, base, sepolia];
+
+// Create Wagmi adapter for EVM chains
+export const wagmiAdapter = new WagmiAdapter({
   ssr: false,
+  projectId,
+  networks: evmNetworks,
+  storage: createStorage({
+    storage: cookieStorage,
+  }),
 });
+
+// Create Solana adapter
+export const solanaAdapter = new SolanaAdapter();
+
+// Create Bitcoin adapter  
+export const bitcoinAdapter = new BitcoinAdapter({
+  projectId,
+});
+
+// Application metadata
+const metadata = {
+  name: 'ChainLegacy',
+  description: 'Cross-Chain Digital Inheritance Protocol',
+  url: 'https://chain-legacy.preview.emergentagent.com',
+  icons: ['https://chain-legacy.preview.emergentagent.com/logo.png'],
+};
+
+// Create AppKit modal instance with only EVM chains for now
+// Solana and Bitcoin support can be added once adapters are fully configured
+export const appKit = createAppKit({
+  adapters: [wagmiAdapter, solanaAdapter, bitcoinAdapter],
+  networks: evmNetworks,
+  projectId,
+  metadata,
+  features: {
+    analytics: true,
+  },
+  themeMode: 'light',
+  themeVariables: {
+    '--w3m-accent': '#2D3B31',
+    '--w3m-border-radius-master': '8px',
+  },
+});
+

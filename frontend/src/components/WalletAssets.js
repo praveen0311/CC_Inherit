@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAccount, useBalance, useReadContracts, useChainId } from 'wagmi';
+import { useAppKitAccount, useAppKitNetwork, useAppKitProvider } from '@reown/appkit/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2 } from 'lucide-react';
 import { formatUnits } from 'viem';
+import { PublicKey, LAMPORTS_PER_SOL, Connection } from '@solana/web3.js';
 
 // Common ERC-20 tokens by chain
 const CHAIN_TOKENS = {
@@ -34,13 +36,22 @@ const ERC20_ABI = [
 ];
 
 export function WalletAssets({ onAssetsLoaded }) {
-  const { address, isConnected } = useAccount();
+  const { address: evmAddress } = useAccount();
+  const { address, isConnected } = useAppKitAccount();
+  const { caipNetwork } = useAppKitNetwork();
   const chainId = useChainId();
   const [assets, setAssets] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  // Fetch native currency balance
+  // Determine if connected to EVM, Solana, or Bitcoin
+  const chainType = caipNetwork?.type || 'evm';
+
+  // Fetch EVM native currency balance
   const { data: nativeBalance, isLoading: nativeLoading } = useBalance({
-    address: address,
+    address: evmAddress,
+    query: {
+      enabled: isConnected && chainType === 'evm' && !!evmAddress,
+    },
   });
 
   // Get tokens for current chain
@@ -52,27 +63,100 @@ export function WalletAssets({ onAssetsLoaded }) {
       address: token.address,
       abi: ERC20_ABI,
       functionName: 'balanceOf',
-      args: [address],
+      args: [evmAddress],
       chainId: chainId,
     })),
     query: {
-      enabled: isConnected && tokens.length > 0,
+      enabled: isConnected && chainType === 'evm' && tokens.length > 0 && !!evmAddress,
     },
   });
 
+  // Fetch Solana balance
   useEffect(() => {
-    if (!isConnected || !nativeBalance) {
-      setAssets([]);
-      if (onAssetsLoaded) onAssetsLoaded([]);
+    async function fetchSolanaBalance() {
+      if (!isConnected || chainType !== 'solana' || !address) return;
+      
+      setLoading(true);
+      try {
+        const connection = new Connection('https://api.mainnet-beta.solana.com');
+        const publicKey = new PublicKey(address);
+        const balance = await connection.getBalance(publicKey);
+        const solBalance = balance / LAMPORTS_PER_SOL;
+        
+        if (solBalance > 0) {
+          const solAssets = [{
+            chain: 'Solana',
+            asset_type: 'SOL',
+            amount: solBalance.toString(),
+            token_address: '',
+          }];
+          setAssets(solAssets);
+          if (onAssetsLoaded) onAssetsLoaded(solAssets);
+        }
+      } catch (error) {
+        console.error('Error fetching Solana balance:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (chainType === 'solana') {
+      fetchSolanaBalance();
+    }
+  }, [isConnected, chainType, address, onAssetsLoaded]);
+
+  // Fetch Bitcoin balance
+  useEffect(() => {
+    async function fetchBitcoinBalance() {
+      if (!isConnected || chainType !== 'bitcoin' || !address) return;
+      
+      setLoading(true);
+      try {
+        const response = await fetch(`https://mempool.space/api/address/${address}/utxo`);
+        const utxos = await response.json();
+        const totalSatoshis = utxos.reduce((sum, utxo) => sum + utxo.value, 0);
+        const btcBalance = totalSatoshis / 100000000;
+        
+        if (btcBalance > 0) {
+          const btcAssets = [{
+            chain: 'Bitcoin',
+            asset_type: 'BTC',
+            amount: btcBalance.toString(),
+            token_address: '',
+          }];
+          setAssets(btcAssets);
+          if (onAssetsLoaded) onAssetsLoaded(btcAssets);
+        }
+      } catch (error) {
+        console.error('Error fetching Bitcoin balance:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (chainType === 'bitcoin') {
+      fetchBitcoinBalance();
+    }
+  }, [isConnected, chainType, address, onAssetsLoaded]);
+
+  // Process EVM assets
+  useEffect(() => {
+    if (!isConnected || chainType !== 'evm') {
+      if (chainType === 'evm') {
+        setAssets([]);
+        if (onAssetsLoaded) onAssetsLoaded([]);
+      }
       return;
     }
+
+    if (!nativeBalance) return;
 
     const assetList = [];
 
     // Add native currency if balance > 0
     if (nativeBalance && parseFloat(nativeBalance.formatted) > 0) {
       assetList.push({
-        chain: nativeBalance.symbol === 'ETH' ? 'Ethereum' : 'Polygon',
+        chain: getChainName(chainId),
         asset_type: nativeBalance.symbol,
         amount: nativeBalance.formatted,
         token_address: '',
@@ -101,7 +185,7 @@ export function WalletAssets({ onAssetsLoaded }) {
 
     setAssets(assetList);
     if (onAssetsLoaded) onAssetsLoaded(assetList);
-  }, [nativeBalance, tokenBalances, isConnected, chainId, tokens, tokensLoading, onAssetsLoaded]);
+  }, [nativeBalance, tokenBalances, isConnected, chainId, chainType, tokens, tokensLoading, onAssetsLoaded]);
 
   const getChainName = (id) => {
     const names = {
@@ -125,7 +209,7 @@ export function WalletAssets({ onAssetsLoaded }) {
     );
   }
 
-  if (nativeLoading || tokensLoading) {
+  if (loading || nativeLoading || tokensLoading) {
     return (
       <Card className="bg-[#F4F1ED] border-[#E5E0D8] rounded-2xl">
         <CardContent className="p-6 flex items-center justify-center">
