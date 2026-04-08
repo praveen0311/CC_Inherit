@@ -43,17 +43,22 @@ const metadata = {
 // Create AppKit modal instance with only EVM chains for now
 // Solana and Bitcoin support can be added once adapters are fully configured
 export const appKit = createAppKit({
-  adapters: [wagmiAdapter, solanaAdapter, bitcoinAdapter],
+  adapters: [wagmiAdapter],
   networks: evmNetworks,
   projectId,
   metadata,
   features: {
-    analytics: true,
+    analytics: false,
+    email: false,
+    socials: false,
   },
   themeMode: 'light',
   themeVariables: {
     '--w3m-accent': '#2D3B31',
     '--w3m-border-radius-master': '8px',
   },
+  enableCoinbase: true,
+  enableInjected: true,
+  enableWalletConnect: true,
 });
 
