@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Shield, Home, PlusCircle, Heart, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConnectWalletButton } from '@/components/ConnectWalletButton';
+import { NetworkInfo } from '@/components/NetworkInfo';
 
 const Navbar = () => {
   const location = useLocation();
@@ -60,6 +61,8 @@ const Navbar = () => {
                 Beneficiary
               </Button>
             </Link>
+            <div className="border-l border-[#E5E0D8] h-8 mx-2"></div>
+            <NetworkInfo />
             <ConnectWalletButton />
           </div>
         </div>

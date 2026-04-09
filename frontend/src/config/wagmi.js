@@ -1,8 +1,7 @@
 import { createAppKit } from '@reown/appkit/react';
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
 import { SolanaAdapter } from '@reown/appkit-adapter-solana';
-import { BitcoinAdapter } from '@reown/appkit-adapter-bitcoin';
-import { mainnet, polygon, optimism, arbitrum, base, sepolia } from '@reown/appkit/networks';
+import { mainnet, polygon, optimism, arbitrum, base, sepolia, solana, solanaTestnet, solanaDevnet } from '@reown/appkit/networks';
 import { cookieStorage, createStorage } from 'wagmi';
 
 const projectId = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || 'demo-project-id';
@@ -14,6 +13,12 @@ if (!projectId || projectId === 'demo-project-id') {
 // EVM networks
 const evmNetworks = [mainnet, polygon, optimism, arbitrum, base, sepolia];
 
+// Solana networks
+const solanaNetworks = [solana, solanaTestnet, solanaDevnet];
+
+// All networks combined
+const allNetworks = [...evmNetworks, ...solanaNetworks];
+
 // Create Wagmi adapter for EVM chains
 export const wagmiAdapter = new WagmiAdapter({
   ssr: false,
@@ -24,13 +29,8 @@ export const wagmiAdapter = new WagmiAdapter({
   }),
 });
 
-// Create Solana adapter
+// Create Solana adapter for AppKit
 export const solanaAdapter = new SolanaAdapter();
-
-// Create Bitcoin adapter  
-export const bitcoinAdapter = new BitcoinAdapter({
-  projectId,
-});
 
 // Application metadata
 const metadata = {
@@ -40,11 +40,10 @@ const metadata = {
   icons: ['https://chain-legacy.preview.emergentagent.com/logo.png'],
 };
 
-// Create AppKit modal instance with only EVM chains for now
-// Solana and Bitcoin support can be added once adapters are fully configured
+// Create AppKit modal instance with EVM and Solana support
 export const appKit = createAppKit({
-  adapters: [wagmiAdapter],
-  networks: evmNetworks,
+  adapters: [wagmiAdapter, solanaAdapter],
+  networks: allNetworks,
   projectId,
   metadata,
   features: {
@@ -61,4 +60,6 @@ export const appKit = createAppKit({
   enableInjected: true,
   enableWalletConnect: true,
 });
+
+
 

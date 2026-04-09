@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { Progress } from '@/components/ui/progress';
 import { useAccount } from 'wagmi';
 import { WalletAssets } from '@/components/WalletAssets';
+import { SupportedWalletsInfo } from '@/components/NetworkInfo';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -319,6 +320,7 @@ const CreateVault = () => {
                   )}
                 </div>
                 <WalletAssets onAssetsLoaded={handleAssetsLoaded} />
+                <SupportedWalletsInfo />
               </div>
 
               {/* Manual Asset Entry */}

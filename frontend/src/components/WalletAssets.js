@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAccount, useBalance, useReadContracts, useChainId } from 'wagmi';
-import { useAppKitAccount, useAppKitNetwork, useAppKitProvider } from '@reown/appkit/react';
+import { useAppKitAccount, useAppKitNetwork } from '@reown/appkit/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2 } from 'lucide-react';
 import { formatUnits } from 'viem';
-import { PublicKey, LAMPORTS_PER_SOL, Connection } from '@solana/web3.js';
+import { Connection, PublicKey, LAMPORTS_PER_SOL } from '@solana/web3.js';
 
 // Common ERC-20 tokens by chain
 const CHAIN_TOKENS = {
@@ -37,14 +37,23 @@ const ERC20_ABI = [
 
 export function WalletAssets({ onAssetsLoaded }) {
   const { address: evmAddress } = useAccount();
-  const { address, isConnected } = useAppKitAccount();
+  const { address, isConnected, caipAddress } = useAppKitAccount();
   const { caipNetwork } = useAppKitNetwork();
   const chainId = useChainId();
   const [assets, setAssets] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Determine if connected to EVM, Solana, or Bitcoin
-  const chainType = caipNetwork?.type || 'evm';
+  // Determine chain type from CAIP network
+  // CAIP format: namespace:reference (e.g., eip155:1, solana:mainnet, bip122:000000...)
+  const getChainType = () => {
+    if (!caipAddress) return 'evm';
+    const namespace = caipAddress.split(':')[0];
+    if (namespace === 'solana') return 'solana';
+    if (namespace === 'bip122') return 'bitcoin';
+    return 'evm';
+  };
+
+  const chainType = getChainType();
 
   // Fetch EVM native currency balance
   const { data: nativeBalance, isLoading: nativeLoading } = useBalance({
@@ -74,27 +83,32 @@ export function WalletAssets({ onAssetsLoaded }) {
   // Fetch Solana balance
   useEffect(() => {
     async function fetchSolanaBalance() {
-      if (!isConnected || chainType !== 'solana' || !address) return;
+      if (!isConnected || chainType !== 'solana' || !address) {
+        return;
+      }
       
       setLoading(true);
       try {
-        const connection = new Connection('https://api.mainnet-beta.solana.com');
+        // Get RPC URL from network or use default
+        const rpcUrl = caipNetwork?.rpcUrls?.default?.http?.[0] || 'https://api.mainnet-beta.solana.com';
+        const connection = new Connection(rpcUrl);
         const publicKey = new PublicKey(address);
         const balance = await connection.getBalance(publicKey);
         const solBalance = balance / LAMPORTS_PER_SOL;
         
-        if (solBalance > 0) {
-          const solAssets = [{
-            chain: 'Solana',
-            asset_type: 'SOL',
-            amount: solBalance.toString(),
-            token_address: '',
-          }];
-          setAssets(solAssets);
-          if (onAssetsLoaded) onAssetsLoaded(solAssets);
-        }
+        const solAssets = solBalance > 0 ? [{
+          chain: 'Solana',
+          asset_type: 'SOL',
+          amount: solBalance.toFixed(4),
+          token_address: '',
+        }] : [];
+        
+        setAssets(solAssets);
+        if (onAssetsLoaded) onAssetsLoaded(solAssets);
       } catch (error) {
         console.error('Error fetching Solana balance:', error);
+        setAssets([]);
+        if (onAssetsLoaded) onAssetsLoaded([]);
       } finally {
         setLoading(false);
       }
@@ -103,7 +117,7 @@ export function WalletAssets({ onAssetsLoaded }) {
     if (chainType === 'solana') {
       fetchSolanaBalance();
     }
-  }, [isConnected, chainType, address, onAssetsLoaded]);
+  }, [isConnected, chainType, address, caipNetwork, onAssetsLoaded]);
 
   // Fetch Bitcoin balance
   useEffect(() => {
