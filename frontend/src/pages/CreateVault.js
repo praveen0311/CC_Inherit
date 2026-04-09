@@ -35,15 +35,11 @@ const CreateVault = () => {
     if (isConnected && address && !formData.owner_address) {
       setFormData(prev => ({ ...prev, owner_address: address }));
     }
-  }, [isConnected, address, formData.owner_address]);
+  }, [isConnected, address]); // Removed formData.owner_address from dependencies
 
-  const handleAssetsLoaded = (assets) => {
+  const handleAssetsLoaded = React.useCallback((assets) => {
     setWalletAssets(assets);
-    // Auto-populate assets from wallet if none exist
-    if (assets.length > 0 && formData.assets.length === 0) {
-      setFormData(prev => ({ ...prev, assets: assets }));
-    }
-  };
+  }, []); // Memoized to prevent infinite loops
 
   const importWalletAssets = () => {
     setFormData(prev => ({ ...prev, assets: walletAssets }));
