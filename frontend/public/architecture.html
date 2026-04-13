@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainLegacy - Architecture Diagram</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: #FDFCFB;
+    color: #1C1A17;
+    padding: 48px;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3 { font-family: 'Cormorant Garamond', serif; }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .shield {
+    width: 56px; height: 56px;
+    background: #2D3B31;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .shield svg { width: 32px; height: 32px; fill: white; }
+
+  .header-text h1 {
+    font-size: 36px; font-weight: 600; color: #2D3B31;
+    letter-spacing: -0.5px;
+  }
+
+  .header-text p {
+    font-size: 13px; color: #5C5750;
+    letter-spacing: 0.15em; text-transform: uppercase; font-weight: 500;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 280px 1fr 280px;
+    grid-template-rows: auto auto auto;
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #F4F1ED;
+    border: 1px solid #E5E0D8;
+    border-radius: 20px;
+    padding: 28px;
+    position: relative;
+  }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: #2D3B31;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Manrope', sans-serif;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-green { background: #5A7247; color: white; }
+  .badge-blue { background: #4A6B82; color: white; }
+  .badge-orange { background: #C96A52; color: white; }
+  .badge-dark { background: #2D3B31; color: white; }
+  .badge-gray { background: #5C5750; color: white; }
+  .badge-purple { background: #9945FF; color: white; }
+  .badge-btc { background: #F7931A; color: white; }
+  .badge-outline {
+    background: transparent;
+    border: 1px solid #E5E0D8;
+    color: #5C5750;
+  }
+
+  .item {
+    padding: 10px 14px;
+    background: #FDFCFB;
+    border: 1px solid #E5E0D8;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #1C1A17;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .item-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-green { background: #5A7247; }
+  .dot-blue { background: #4A6B82; }
+  .dot-orange { background: #C96A52; }
+  .dot-gray { background: #5C5750; }
+  .dot-purple { background: #9945FF; }
+  .dot-btc { background: #F7931A; }
+
+  .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+    color: #5C5750;
+    margin: 16px 0 10px;
+  }
+
+  .flex-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  /* Grid Placement */
+  .protocol-panel { grid-column: 1; grid-row: 1 / 4; }
+  .frontend-layer { grid-column: 2; grid-row: 1; }
+  .backend-layer { grid-column: 2; grid-row: 2; }
+  .database-layer { grid-column: 2; grid-row: 3; }
+  .wallet-panel { grid-column: 3; grid-row: 1 / 4; }
+
+  /* Connection arrows */
+  .arrow-down {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+  }
+
+  .arrow-down svg {
+    width: 24px; height: 24px; fill: #E5E0D8;
+  }
+
+  .connector {
+    text-align: center;
+    font-size: 11px;
+    color: #5C5750;
+    padding: 6px 0;
+    font-weight: 500;
+  }
+
+  .connector span {
+    background: #F4F1ED;
+    border: 1px solid #E5E0D8;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .node-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .node-card {
+    padding: 12px;
+    border-radius: 12px;
+    text-align: center;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .node-card small {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+
+  .page-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .page-box {
+    padding: 14px 10px;
+    background: #FDFCFB;
+    border: 1px solid #E5E0D8;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #2D3B31;
+  }
+
+  .page-box small {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    color: #5C5750;
+    margin-top: 3px;
+  }
+
+  .api-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .db-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .db-box {
+    padding: 14px 8px;
+    background: #FDFCFB;
+    border: 1px solid #E5E0D8;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #2D3B31;
+  }
+
+  .db-box small {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    color: #5C5750;
+    margin-top: 2px;
+  }
+
+  .tech-stack {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="shield">
+    <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 2.18l7 3.12v4.7c0 4.67-3.13 8.97-7 10.18-3.87-1.21-7-5.51-7-10.18V6.3l7-3.12z"/></svg>
+  </div>
+  <div class="header-text">
+    <h1>ChainLegacy</h1>
+    <p>System Architecture Diagram</p>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- LEFT: Protocol Components -->
+  <div class="card protocol-panel">
+    <div class="card-title">Protocol Components</div>
+
+    <div class="section-label">Threshold Cryptography</div>
+    <div class="node-grid">
+      <div class="node-card" style="background:#5A7247">Guardian<small>Trusted 3rd Parties</small></div>
+      <div class="node-card" style="background:#4A6B82">Protocol<small>Decentralized Ops</small></div>
+      <div class="node-card" style="background:#C96A52">Beneficiary<small>Heir's Client</small></div>
+      <div class="node-card" style="background:#5C5750">Recovery<small>Cold Storage</small></div>
+    </div>
+    <div class="item item-sm" style="margin-top:10px;justify-content:center;">
+      <span class="badge badge-dark">3 of 5 Threshold</span>
+    </div>
+
+    <div class="section-label">Oracle Verification</div>
+    <div class="item item-sm"><div class="dot dot-green"></div>Activity Oracle</div>
+    <div class="item item-sm"><div class="dot dot-blue"></div>Guardian Consensus</div>
+    <div class="item item-sm"><div class="dot dot-gray"></div>Death Certificate Oracle</div>
+
+    <div class="section-label">Cross-Chain Execution</div>
+    <div class="item item-sm"><div class="dot dot-blue"></div>EVM Tx Builder</div>
+    <div class="item item-sm"><div class="dot dot-purple"></div>Solana Instruction Builder</div>
+    <div class="item item-sm"><div class="dot dot-btc"></div>Bitcoin PSBT Builder</div>
+
+    <div class="section-label">Target Networks</div>
+    <div class="flex-wrap">
+      <span class="badge badge-blue">Ethereum</span>
+      <span class="badge badge-blue">Polygon</span>
+      <span class="badge badge-blue">Arbitrum</span>
+      <span class="badge badge-blue">Optimism</span>
+      <span class="badge badge-blue">Base</span>
+      <span class="badge badge-purple">Solana</span>
+      <span class="badge badge-btc">Bitcoin</span>
+    </div>
+  </div>
+
+  <!-- CENTER TOP: Frontend -->
+  <div class="card frontend-layer">
+    <div class="card-title">Frontend</div>
+    <div class="tech-stack">
+      <span class="badge badge-dark">React</span>
+      <span class="badge badge-outline">TailwindCSS</span>
+      <span class="badge badge-outline">Shadcn/UI</span>
+      <span class="badge badge-outline">Wagmi</span>
+      <span class="badge badge-outline">Viem</span>
+    </div>
+    <div class="page-grid">
+      <div class="page-box">Dashboard<small>Stats & Overview</small></div>
+      <div class="page-box">Create Vault<small>3-Step Wizard</small></div>
+      <div class="page-box">Vault Details<small>5 Tabs</small></div>
+      <div class="page-box">Proof of Life<small>Check-in Timer</small></div>
+      <div class="page-box">Beneficiary<small>Claim Portal</small></div>
+      <div class="page-box" style="border-color:#2D3B31;">Wallet Connect<small>Reown AppKit</small></div>
+    </div>
+    <div class="connector"><span>REST API Calls</span></div>
+  </div>
+
+  <!-- CENTER MIDDLE: Backend -->
+  <div class="card backend-layer">
+    <div class="card-title">Backend API</div>
+    <div class="tech-stack">
+      <span class="badge badge-green">FastAPI</span>
+      <span class="badge badge-outline">Python</span>
+      <span class="badge badge-outline">Pydantic</span>
+      <span class="badge badge-outline">Motor</span>
+    </div>
+    <div class="api-grid">
+      <div class="item item-sm"><div class="dot dot-green"></div>/api/vaults</div>
+      <div class="item item-sm"><div class="dot dot-green"></div>/api/proof-of-life</div>
+      <div class="item item-sm"><div class="dot dot-blue"></div>/api/guardians</div>
+      <div class="item item-sm"><div class="dot dot-blue"></div>/api/oracles</div>
+      <div class="item item-sm"><div class="dot dot-orange"></div>/api/executions</div>
+      <div class="item item-sm"><div class="dot dot-orange"></div>/api/dashboard/stats</div>
+    </div>
+    <div class="connector"><span>Motor Async Driver</span></div>
+  </div>
+
+  <!-- CENTER BOTTOM: Database -->
+  <div class="card database-layer">
+    <div class="card-title">Database</div>
+    <div class="tech-stack">
+      <span class="badge badge-green">MongoDB</span>
+      <span class="badge badge-outline">5 Collections</span>
+    </div>
+    <div class="db-grid">
+      <div class="db-box">vaults<small>Inheritance Plans</small></div>
+      <div class="db-box">proof_of_life<small>Check-in Records</small></div>
+      <div class="db-box">guardians<small>Key Holders</small></div>
+      <div class="db-box">oracles<small>Verification</small></div>
+      <div class="db-box">executions<small>Tx History</small></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Wallet Integration -->
+  <div class="card wallet-panel">
+    <div class="card-title">Wallet Integration</div>
+
+    <div class="section-label">Reown AppKit</div>
+    <div class="item" style="border-color:#2D3B31;">
+      <div class="dot dot-green"></div>
+      WalletConnect v2 Protocol
+    </div>
+
+    <div class="section-label">EVM Wallets</div>
+    <div class="flex-wrap">
+      <span class="badge badge-blue">MetaMask</span>
+      <span class="badge badge-blue">Coinbase</span>
+      <span class="badge badge-blue">WalletConnect</span>
+      <span class="badge badge-blue">Trust Wallet</span>
+      <span class="badge badge-blue">Rainbow</span>
+    </div>
+    <div class="item item-sm" style="margin-top:8px;">
+      <div class="dot dot-blue"></div>ERC-20 Detection: USDT, USDC, DAI, WBTC
+    </div>
+
+    <div class="section-label">Solana Wallets</div>
+    <div class="flex-wrap">
+      <span class="badge badge-purple">Phantom</span>
+      <span class="badge badge-purple">Solflare</span>
+      <span class="badge badge-purple">Backpack</span>
+      <span class="badge badge-purple">Glow</span>
+    </div>
+    <div class="item item-sm" style="margin-top:8px;">
+      <div class="dot dot-purple"></div>SPL Tokens: USDC, USDT, mSOL, JUP, BONK
+    </div>
+
+    <div class="section-label">Bitcoin Wallets</div>
+    <div class="flex-wrap">
+      <span class="badge badge-btc">Xverse</span>
+      <span class="badge badge-btc">Leather</span>
+      <span class="badge badge-btc">Phantom BTC</span>
+    </div>
+    <div class="item item-sm" style="margin-top:8px;">
+      <div class="dot dot-btc"></div>BTC via mempool.space API
+    </div>
+
+    <div class="section-label">Asset Flow</div>
+    <div class="item item-sm"><div class="dot dot-green"></div>1. Connect Wallet</div>
+    <div class="item item-sm"><div class="dot dot-green"></div>2. Detect Balances</div>
+    <div class="item item-sm"><div class="dot dot-green"></div>3. Import to Vault</div>
+    <div class="item item-sm"><div class="dot dot-green"></div>4. Allocate to Beneficiaries</div>
+  </div>
+
+</div>
+
+</body>
+</html>
