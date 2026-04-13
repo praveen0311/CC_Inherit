@@ -82,8 +82,8 @@ const BeneficiaryPortal = () => {
                 <div>
                   <p className="text-sm uppercase tracking-[0.2em] font-bold text-[#5C5750] mb-3">Assigned Assets ({vault.percentage}%)</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {vault.assets.map((asset, idx) => (
-                      <div key={idx} className="p-4 bg-white rounded-xl border border-[#E5E0D8]">
+                    {vault.assets.map((asset) => (
+                      <div key={`${asset.chain}-${asset.asset}`} className="p-4 bg-white rounded-xl border border-[#E5E0D8]">
                         <div className="flex items-center justify-between">
                           <div>
                             <Badge variant="outline" className="border-[#E5E0D8] mb-2">{asset.chain}</Badge>

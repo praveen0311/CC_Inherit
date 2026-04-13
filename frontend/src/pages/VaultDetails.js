@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '@/components/Navbar';
@@ -11,44 +11,23 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Shield, Users, Activity, CheckCircle2, Clock, PlusCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { useVaultData } from '@/hooks/useProtocolData';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+const isDev = process.env.NODE_ENV === 'development';
+
+const formatDate = (dateString) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
 
 const VaultDetails = () => {
   const { id } = useParams();
-  const [vault, setVault] = useState(null);
-  const [guardians, setGuardians] = useState([]);
-  const [oracles, setOracles] = useState([]);
-  const [executions, setExecutions] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { vault, guardians, oracles, executions, loading, refetch } = useVaultData(id);
   const [showAddGuardian, setShowAddGuardian] = useState(false);
   const [newGuardian, setNewGuardian] = useState({ name: '', email: '' });
-
-  useEffect(() => {
-    if (id) {
-      fetchVaultData();
-    }
-  }, [id]);
-
-  const fetchVaultData = async () => {
-    try {
-      const [vaultRes, guardiansRes, oraclesRes, executionsRes] = await Promise.all([
-        axios.get(`${API}/vaults/${id}`),
-        axios.get(`${API}/guardians/${id}`),
-        axios.get(`${API}/oracles/${id}`),
-        axios.get(`${API}/executions/${id}`)
-      ]);
-      setVault(vaultRes.data);
-      setGuardians(guardiansRes.data);
-      setOracles(oraclesRes.data);
-      setExecutions(executionsRes.data);
-    } catch (error) {
-      console.error('Error fetching vault data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const addGuardian = async () => {
     try {
@@ -59,17 +38,11 @@ const VaultDetails = () => {
       toast.success('Guardian added successfully');
       setNewGuardian({ name: '', email: '' });
       setShowAddGuardian(false);
-      fetchVaultData();
+      refetch();
     } catch (error) {
-      console.error('Error adding guardian:', error);
+      if (isDev) console.error('Error adding guardian:', error);
       toast.error('Failed to add guardian');
     }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 
   if (loading) {
@@ -137,8 +110,8 @@ const VaultDetails = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {vault.beneficiaries.map((beneficiary, idx) => (
-                      <div key={idx} className="flex items-center justify-between p-4 bg-[#FDFCFB] rounded-xl border border-[#E5E0D8]" data-testid={`beneficiary-item-${idx}`}>
+                    {vault.beneficiaries.map((beneficiary) => (
+                      <div key={`${beneficiary.name}-${beneficiary.address}`} className="flex items-center justify-between p-4 bg-[#FDFCFB] rounded-xl border border-[#E5E0D8]" data-testid={`beneficiary-item-${beneficiary.address}`}>
                         <div>
                           <p className="font-medium text-[#1C1A17]">{beneficiary.name}</p>
                           <p className="text-sm text-[#5C5750] font-mono">{beneficiary.address.substring(0, 10)}...{beneficiary.address.substring(beneficiary.address.length - 8)}</p>
@@ -159,8 +132,8 @@ const VaultDetails = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {vault.assets.map((asset, idx) => (
-                      <div key={idx} className="p-4 bg-[#FDFCFB] rounded-xl border border-[#E5E0D8]" data-testid={`asset-item-${idx}`}>
+                    {vault.assets.map((asset) => (
+                      <div key={`${asset.chain}-${asset.asset_type}`} className="p-4 bg-[#FDFCFB] rounded-xl border border-[#E5E0D8]" data-testid={`asset-item-${asset.asset_type}`}>
                         <div className="flex items-center justify-between mb-2">
                           <Badge variant="outline" className="border-[#E5E0D8]">{asset.chain}</Badge>
                           <p className="font-mono font-bold text-[#1C1A17]">{asset.amount} {asset.asset_type}</p>

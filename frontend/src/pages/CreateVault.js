@@ -31,12 +31,15 @@ const CreateVault = () => {
     guardian_threshold: '3/5'
   });
 
-  // Update owner address when wallet connects
+  // Update owner address when wallet connects (uses ref to avoid dep on formData)
+  const ownerAddressRef = React.useRef(formData.owner_address);
+  ownerAddressRef.current = formData.owner_address;
+
   React.useEffect(() => {
-    if (isConnected && address && !formData.owner_address) {
+    if (isConnected && address && !ownerAddressRef.current) {
       setFormData(prev => ({ ...prev, owner_address: address }));
     }
-  }, [isConnected, address]); // Removed formData.owner_address from dependencies
+  }, [isConnected, address]);
 
   const handleAssetsLoaded = React.useCallback((assets) => {
     setWalletAssets(assets);
@@ -97,7 +100,7 @@ const CreateVault = () => {
       toast.success('Vault created successfully!');
       navigate(`/vault/${response.data.id}`);
     } catch (error) {
-      console.error('Error creating vault:', error);
+      if (process.env.NODE_ENV === 'development') console.error('Error creating vault:', error);
       toast.error('Failed to create vault');
     }
   };

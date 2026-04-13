@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React from 'react';
 import Navbar from '@/components/Navbar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,72 +6,41 @@ import { Heart, AlertCircle, CheckCircle2, Timer } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { useProofOfLife } from '@/hooks/useProtocolData';
+import { PROOF_OF_LIFE_PERIOD_DAYS, PROOF_OF_LIFE_WARNING_DAYS } from '@/constants/chains';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const formatDate = (dateString) => {
+  if (!dateString) return 'N/A';
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
+
+const calculateTimeRemaining = (deadline) => {
+  const now = new Date();
+  const deadlineDate = new Date(deadline);
+  const diff = deadlineDate - now;
+
+  if (diff <= 0) return { text: 'Expired', percent: 0, warning: true };
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const totalHours = days * 24 + hours;
+  const percent = Math.min(100, (totalHours / (PROOF_OF_LIFE_PERIOD_DAYS * 24)) * 100);
+  const warning = days < PROOF_OF_LIFE_WARNING_DAYS;
+
+  return { text: `${days}d ${hours}h remaining`, percent, warning };
+};
 
 const ProofOfLifePage = () => {
-  const [vaults, setVaults] = useState([]);
-  const [polData, setPolData] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { vaults, polData, loading, handleCheckIn } = useProofOfLife();
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    try {
-      const vaultsRes = await axios.get(`${API}/vaults`);
-      setVaults(vaultsRes.data);
-
-      const polPromises = vaultsRes.data.map(vault =>
-        axios.get(`${API}/proof-of-life/${vault.id}`).catch(() => null)
-      );
-      const polResults = await Promise.all(polPromises);
-      setPolData(polResults.map(res => res?.data).filter(Boolean));
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCheckIn = async (vaultId) => {
-    try {
-      await axios.post(`${API}/proof-of-life/checkin`, { vault_id: vaultId });
+  const onCheckIn = async (vaultId) => {
+    const success = await handleCheckIn(vaultId);
+    if (success) {
       toast.success('Check-in successful! Your deadline has been extended.');
-      fetchData();
-    } catch (error) {
-      console.error('Error checking in:', error);
+    } else {
       toast.error('Failed to check in');
     }
-  };
-
-  const calculateTimeRemaining = (deadline) => {
-    const now = new Date();
-    const deadlineDate = new Date(deadline);
-    const diff = deadlineDate - now;
-
-    if (diff <= 0) return { text: 'Expired', percent: 0, warning: true };
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-
-    const totalHours = days * 24 + hours;
-    const percent = Math.min(100, (totalHours / (30 * 24)) * 100);
-    const warning = days < 7;
-
-    return {
-      text: `${days}d ${hours}h remaining`,
-      percent,
-      warning
-    };
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 
   if (loading) {
@@ -164,7 +132,7 @@ const ProofOfLifePage = () => {
                           </div>
                         </div>
                         <Button
-                          onClick={() => handleCheckIn(vault.id)}
+                          onClick={() => onCheckIn(vault.id)}
                           className={`${timeInfo.warning ? 'bg-[#C96A52] hover:bg-[#B35942]' : 'bg-[#2D3B31] hover:bg-[#3E5043]'} text-white`}
                           data-testid={`checkin-btn-${vault.id}`}
                         >

@@ -6,7 +6,7 @@ import { cookieStorage, createStorage } from 'wagmi';
 
 const projectId = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || 'demo-project-id';
 
-if (!projectId || projectId === 'demo-project-id') {
+if ((!projectId || projectId === 'demo-project-id') && process.env.NODE_ENV === 'development') {
   console.warn('Using demo Project ID. Get your own at https://cloud.reown.com');
 }
 

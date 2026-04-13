@@ -1,44 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React from 'react';
 import Navbar from '@/components/Navbar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import { Shield, Heart, Users, Activity, PlusCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useDashboard } from '@/hooks/useProtocolData';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const formatDate = (dateString) => {
+  if (!dateString) return 'Never';
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
 
 const Dashboard = () => {
-  const [stats, setStats] = useState(null);
-  const [vaults, setVaults] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
-
-  const fetchDashboardData = async () => {
-    try {
-      const [statsRes, vaultsRes] = await Promise.all([
-        axios.get(`${API}/dashboard/stats`),
-        axios.get(`${API}/vaults`)
-      ]);
-      setStats(statsRes.data);
-      setVaults(vaultsRes.data);
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return 'Never';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  };
+  const { stats, vaults, loading } = useDashboard();
 
   if (loading) {
     return (
@@ -171,8 +147,8 @@ const Dashboard = () => {
                             Created {formatDate(vault.created_at)} • {vault.beneficiaries.length} beneficiaries • {vault.assets.length} assets
                           </p>
                           <div className="flex flex-wrap gap-2">
-                            {vault.assets.map((asset, idx) => (
-                              <Badge key={idx} variant="outline" className="border-[#E5E0D8]">
+                            {vault.assets.map((asset) => (
+                              <Badge key={`${asset.chain}-${asset.asset_type}`} variant="outline" className="border-[#E5E0D8]">
                                 {asset.chain}
                               </Badge>
                             ))}
