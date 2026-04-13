@@ -205,6 +205,19 @@ async def get_vault(vault_id: str):
     return vault
 
 
+@api_router.delete("/vaults/{vault_id}")
+async def delete_vault(vault_id: str):
+    result = await db.vaults.delete_one({"id": vault_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Vault not found")
+    await db.proof_of_life.delete_many({"vault_id": vault_id})
+    await db.guardians.delete_many({"vault_id": vault_id})
+    await db.oracles.delete_many({"vault_id": vault_id})
+    await db.executions.delete_many({"vault_id": vault_id})
+    return {"message": "Vault deleted"}
+
+
+
 @api_router.post("/proof-of-life/checkin")
 async def checkin(checkin: CheckIn):
     pol = await db.proof_of_life.find_one({"vault_id": checkin.vault_id}, {"_id": 0})
