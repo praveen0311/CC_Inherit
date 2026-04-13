@@ -30,6 +30,7 @@ class ChainType(str, Enum):
     POLYGON = "Polygon"
     ARBITRUM = "Arbitrum"
     OPTIMISM = "Optimism"
+    BASE = "Base"
 
 
 class VaultStatus(str, Enum):

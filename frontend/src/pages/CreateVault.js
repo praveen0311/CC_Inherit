@@ -360,6 +360,7 @@ const CreateVault = () => {
                           <SelectItem value="Polygon">Polygon</SelectItem>
                           <SelectItem value="Arbitrum">Arbitrum</SelectItem>
                           <SelectItem value="Optimism">Optimism</SelectItem>
+                          <SelectItem value="Base">Base</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
