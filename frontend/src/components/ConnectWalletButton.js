@@ -1,6 +1,5 @@
 import React from 'react';
-import { useAppKitAccount, useAppKitNetwork } from '@reown/appkit/react';
-import { useAppKit } from '@reown/appkit/react';
+import { useAppKitAccount, useAppKitNetwork, useAppKit } from '@reown/appkit/react';
 import { Button } from '@/components/ui/button';
 import { ArrowLeftRight } from 'lucide-react';
 

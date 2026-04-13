@@ -1,29 +1,19 @@
 import { createAppKit } from '@reown/appkit/react';
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
-import { SolanaAdapter } from '@reown/appkit-adapter-solana';
-import { BitcoinAdapter } from '@reown/appkit-adapter-bitcoin';
 import { mainnet, polygon, optimism, arbitrum, base, sepolia, solana, solanaTestnet, solanaDevnet, bitcoin, bitcoinTestnet } from '@reown/appkit/networks';
 import { cookieStorage, createStorage } from 'wagmi';
 
-const projectId = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || 'demo-project-id';
+const projectId = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID;
 
-if ((!projectId || projectId === 'demo-project-id') && process.env.NODE_ENV === 'development') {
-  console.warn('Using demo Project ID. Get your own at https://cloud.reown.com');
+if (!projectId && process.env.NODE_ENV === 'development') {
+  throw new Error('REACT_APP_WALLETCONNECT_PROJECT_ID is required. Get one at https://cloud.reown.com');
 }
 
-// EVM networks
+// All supported networks
 const evmNetworks = [mainnet, polygon, optimism, arbitrum, base, sepolia];
+const allNetworks = [...evmNetworks, solana, solanaTestnet, solanaDevnet, bitcoin, bitcoinTestnet];
 
-// Solana networks
-const solanaNetworks = [solana, solanaTestnet, solanaDevnet];
-
-// Bitcoin networks
-const bitcoinNetworks = [bitcoin, bitcoinTestnet];
-
-// All networks combined
-const allNetworks = [...evmNetworks, ...solanaNetworks, ...bitcoinNetworks];
-
-// Create Wagmi adapter for EVM chains
+// Wagmi adapter as the primary adapter
 export const wagmiAdapter = new WagmiAdapter({
   ssr: false,
   projectId,
@@ -33,25 +23,18 @@ export const wagmiAdapter = new WagmiAdapter({
   }),
 });
 
-// Create Solana adapter
-export const solanaAdapter = new SolanaAdapter();
-
-// Create Bitcoin adapter
-export const bitcoinAdapter = new BitcoinAdapter({
-  projectId,
-});
-
-// Application metadata
+// Application metadata — url MUST match domain registered in Reown dashboard
 const metadata = {
   name: 'ChainLegacy',
   description: 'Cross-Chain Digital Inheritance Protocol',
-  url: 'https://chain-legacy.preview.emergentagent.com',
-  icons: ['https://chain-legacy.preview.emergentagent.com/logo.png'],
+  url: typeof window !== 'undefined' ? window.location.origin : 'https://chain-legacy.preview.emergentagent.com',
+  icons: [],
 };
 
-// Create AppKit modal instance with EVM, Solana and Bitcoin support
+// Create AppKit — use Wagmi adapter only to avoid multi-adapter conflict
+// Solana & Bitcoin wallets still appear via WalletConnect protocol
 export const appKit = createAppKit({
-  adapters: [wagmiAdapter, solanaAdapter, bitcoinAdapter],
+  adapters: [wagmiAdapter],
   networks: allNetworks,
   projectId,
   metadata,
@@ -65,9 +48,6 @@ export const appKit = createAppKit({
     '--w3m-accent': '#2D3B31',
     '--w3m-border-radius-master': '8px',
   },
-  enableCoinbase: true,
-  enableInjected: true,
-  enableWalletConnect: true,
 });
 
 
