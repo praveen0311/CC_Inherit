@@ -32,9 +32,8 @@ Create cross-chain autonomous digital inheritance protocol mock UI with wallet i
 - Get production WalletConnect Project ID from Reown
 
 ### P1
-- Bitcoin wallet adapter full integration
-- SPL token detection for Solana
 - Transaction signing for on-chain vault deployment
+- Real-time balance refresh on network switch
 
 ### P2
 - NFT detection alongside fungible tokens
